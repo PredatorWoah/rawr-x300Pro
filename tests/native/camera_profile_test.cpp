@@ -118,7 +118,7 @@ void testProfileMatching() {
     assert(m.profileId == "vivo_x300_ultra" && m.rule == "property:ro.vivo.product.model" && !m.verified);
     // X300 Pro (Dimensity 9500 / Mali): exact, tested model.
     m = matchBuiltInProfile(props({{"ro.product.model", "V2514"}}));
-    assert(m.profileId == "vivo_x300_pro" && m.rule == "model" && m.verified);
+    assert(m.profileId == "vivo_x300_pro_v2514" && m.rule == "model" && m.verified);
     // Chinese standard and satellite variants are recognized, but not device-tested.
     for (const auto* model : {"V2502A", "V2502DA"}) {
         m = matchBuiltInProfile(props({{"ro.product.model", model}}));
@@ -136,6 +136,14 @@ void testProfileMatching() {
            x8uMain50->photoStream->height == 6144);
     const auto pro = builtInCameraProfile("vivo_x300_pro");
     assert(pro.lenses.size() == 3);
+    const auto v2514 = builtInCameraProfile("vivo_x300_pro_v2514");
+    assert(v2514.lenses.size() == 5);
+    for (const auto& [label, camera, width] : {std::tuple{"H1x", "2", 8192u}, std::tuple{"H3.5x", "3", 8160u}}) {
+        const auto lens = routeForLens(v2514, label);
+        assert(lens && lens->cameraId == camera && lens->photoStream);
+        assert(lens->photoStream->width == width && lens->photoStream->height == 6144);
+    }
+    assert(!routeForLens(v2514, "F3.5x"));
     assert(routeForLens(pro, "UW")->cameraId == "4" && routeForLens(pro, "1x")->cameraId == "2");
     assert(routeForLens(pro, "3.5x")->cameraId == "3");
     // Camera 5 is the same telephoto sensor as camera 3, so it is not offered as a fourth lens.
@@ -372,7 +380,7 @@ void testProfileJson() {
     // A lens camera profile (.dcp) loads from its path; a missing or unusable
     // file keeps the lens (camera colour) and says why.
     {
-        const auto path = (std::filesystem::temp_directory_path() / "camera_profile_test.dcp").string();
+        const auto path = (std::filesystem::temp_directory_path() / "camera_profile_test.dcp").generic_string();
         std::vector<uint8_t> dcp = {'I', 'I', 0x52, 0x43, 8, 0, 0, 0, 2, 0};
         const auto put16 = [&](uint16_t v) { dcp.insert(dcp.end(), {uint8_t(v), uint8_t(v >> 8)}); };
         const auto put32 = [&](uint32_t v) {
