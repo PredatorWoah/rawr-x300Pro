@@ -51,3 +51,5 @@ In /vendor/etc/camera/sensormode-selector/PD2502.json the ultra_highresolution b
 | JPEG 12288 x 16320 | [3, 2] | [3, 259] | [2, 3, 0] |
 
 Both reported real200mp_switch_on=1. None of these values alone can discriminate the two outputs. No native 200 MP RAW was established. The Ultra-style module 74 decision timed out. A subsequent 50 MP diagnostic with a manually supplied requestId and the small YUV companion restarted the provider. The specific cause is unknown. Keep those experimental requests out of the profile. After recovery, all eight camera devices returned, the official app saved a decoded 8192 x 6144 DNG, and stock Photo saved both resolutions above.
+
+A separate per-still replay of the stock Photo sensorScenario [3, 2] and sensorScenarioCustomHint [3, 259] with a 16320 x 12288 RAW target produced camera device error 4 and a provider restart. Do not replay this combination. The preceding 50 MP control covered all 16 tiles. Key 40 returned to 0, the recovery journal was empty, and the official v0.5.2 H3.5x recovery capture decoded to 8160 x 6144 at ISO 92. No experimental sensor overrides are included in the installed profile.
