@@ -38,3 +38,16 @@ The local V2514 controller now waits for a decision result at ISO 100 or below (
 ## Daylight telephoto tests
 
 At ISO 64, Vivo Photo configured a 16320 x 12288 JPEG with module 29 and real200mp_switch_on enabled. Its sensorScenario was [3, 2], also observed in SuperRAW. Combining a 200 MP JPEG target with a 50 MP RAW target yielded 50 MP RAW. Requests for 200 MP RAW still failed coverage checks in daylight. The Ultra's F85 result was not reproduced.
+
+## MT6993 sensor selection on PD2502
+
+The two device files under /odm/etc/camera named scenario_table_s5khp9pd2502.xml and scenario_table_s5khp9ultrapd2502.xml both list FULL_16CELL as sensor mode 10 under PHOTO_DEFAULT and REMOSAIC. The 200 MP comment applies to the sensor readout. The REMOSAIC table separately lists FULL_BAYER mode 9 at 50 MP and FULL_4CELL mode 13 with the 50M hint. The ordinary 3RD_APP entry lists BIN mode 0. These mode numbers are distinct from Camera2 sensorScenario values. Hint 110 occurs under FORCE_CAMERA_CHOOSE only.
+
+In /vendor/etc/camera/sensormode-selector/PD2502.json the ultra_highresolution branch uses camera scenario 511. The REMOSAIC selector specifies sensor scenario 4. Compare this with the actual 3.5x Photo results below.
+
+| Stock output, portrait orientation | sensorScenario | sensorScenarioCustomHint | seamlessMode |
+| --- | --- | --- | --- |
+| JPEG 6144 x 8160 | [3, 2] | [3, 259] | [2, 3, 0] |
+| JPEG 12288 x 16320 | [3, 2] | [3, 259] | [2, 3, 0] |
+
+Both reported real200mp_switch_on=1. None of these values alone can discriminate the two outputs. No native 200 MP RAW was established. The Ultra-style module 74 decision timed out. A subsequent 50 MP diagnostic with a manually supplied requestId and the small YUV companion restarted the provider. The specific cause is unknown. Keep those experimental requests out of the profile. After recovery, all eight camera devices returned, the official app saved a decoded 8192 x 6144 DNG, and stock Photo saved both resolutions above.
