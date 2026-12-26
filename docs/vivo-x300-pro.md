@@ -24,3 +24,17 @@ Stock Pro RAW and SuperRAW both selected a maximum of 8160 x 6144 on the telepho
 For repeat tests check the actual decoded DNG dimensions, pixel coverage and sensor result together. Do not infer success from a filename, stream declaration or compressed byte count.
 
 A forced-mode experiment restarted the camera provider. Neither of the two installed variants sets forceSensorMode. After recovery the stock camera and both RAWR variants captured successfully. The temporary setting was verified at its original value of zero.
+
+## Low light on v0.5.2
+
+The H variants can fall back to 12.5 MP even when selected. Check the DNG dimensions after capture. The lens name alone does not establish the output resolution.
+
+In Settings > Capture > Auto Exposure, select Rawr AE, Low ISO for Shutter / ISO Balance and 1/8 for Slowest Shutter. This permits longer exposures and can increase motion blur. On the same dim scene, H3.5x saved 4080 x 3072 at ISO 505 and 60 ms with the defaults. It saved 8160 x 6144 at ISO 292 and 296 with 100 ms after the adjustment. H1x saved 8192 x 6144 at ISO 97 and 70 ms. This does not guarantee full resolution in deeper darkness.
+
+For the Camera2 test, keep the still ISO at 640 with a 60 ms exposure. At preview ISO 640 both cameras filled four of sixteen tiles. With a preview at ISO 100, both filled all sixteen and returned seamlessMode 259. Switching from ISO 640 to a low-ISO preview before the still also worked. A decision result should be checked for applied sensitivity because some callbacks still report the preceding high ISO.
+
+The local V2514 controller now waits for a decision result at ISO 100 or below (or the sensor minimum if higher). It proceeds on the sixth result or the existing timeout if the gain never settles. The official v0.5.2 binary does not contain this change.
+
+## Daylight telephoto tests
+
+At ISO 64, Vivo Photo configured a 16320 x 12288 JPEG with module 29 and real200mp_switch_on enabled. Its sensorScenario was [3, 2], also observed in SuperRAW. Combining a 200 MP JPEG target with a 50 MP RAW target yielded 50 MP RAW. Requests for 200 MP RAW still failed coverage checks in daylight. The Ultra's F85 result was not reproduced.

@@ -11,6 +11,7 @@
 #include "camera/CameraProfileJson.h"
 #include "camera/SessionRecipe.h"
 #include "camera/CameraRouting.h"
+#include "camera/FullSizeSequence.h"
 #include "geometry/RawGeometry.h"
 
 using rawrcam::geometry::isSupportedRawGeometry;
@@ -138,6 +139,14 @@ void testProfileMatching() {
     assert(pro.lenses.size() == 3);
     const auto v2514 = builtInCameraProfile("vivo_x300_pro_v2514");
     assert(v2514.lenses.size() == 5);
+    using rawrcam::camera::fullSizeDecisionReady;
+    assert(!fullSizeDecisionReady("V2514", "vivoFullSize", 640, 50, 1));
+    assert(!fullSizeDecisionReady("V2514", "vivoFullSize", 0, 50, 5));
+    assert(fullSizeDecisionReady("V2514", "vivoFullSize", 100, 50, 3));
+    assert(fullSizeDecisionReady("V2514", "vivoFullSize", 120, 120, 1));
+    assert(fullSizeDecisionReady("V2514", "vivoFullSize", 640, 50, 6));
+    assert(fullSizeDecisionReady("V2514", "", 640, 50, 1));
+    assert(fullSizeDecisionReady("V2502A", "vivoFullSize", 640, 50, 1));
     for (const auto& [label, camera, width] : {std::tuple{"H1x", "2", 8192u}, std::tuple{"H3.5x", "3", 8160u}}) {
         const auto lens = routeForLens(v2514, label);
         assert(lens && lens->cameraId == camera && lens->photoStream);
