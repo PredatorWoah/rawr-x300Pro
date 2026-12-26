@@ -47,7 +47,13 @@ if(IMAGE_SCOPES_BUILD_VULKAN)
     if(NOT GLSLANG_VALIDATOR AND NOT GLSLC)
       message(FATAL_ERROR "image_scopes: no GLSL-to-SPIR-V compiler found")
     endif()
-    find_program(UV_EXECUTABLE uv REQUIRED)
+    find_program(UV_EXECUTABLE uv)
+    if(UV_EXECUTABLE)
+      set(IMAGE_SCOPES_PYTHON_CMD "${UV_EXECUTABLE}" run --no-project --cache-dir "${CMAKE_CURRENT_SOURCE_DIR}/../../tmp/uv-cache")
+    else()
+      find_program(PYTHON_EXECUTABLE NAMES python3 python NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+      set(IMAGE_SCOPES_PYTHON_CMD "${PYTHON_EXECUTABLE}")
+    endif()
     set(GEN ${CMAKE_CURRENT_BINARY_DIR}/generated)
     file(MAKE_DIRECTORY ${GEN})
     set(SHADERS exposure_stats_measure exposure_stats_reduce scene_exposure_measure scene_exposure_reduce waveform_measure vectorscope_measure vectorscope_reduce render_waveform render_vectorscope render_raw_waveform)
@@ -73,7 +79,7 @@ if(IMAGE_SCOPES_BUILD_VULKAN)
       list(APPEND SPVS ${spv})
     endforeach()
     add_custom_command(OUTPUT ${GEN}/image_scopes_shaders_spv.hpp
-      COMMAND "${UV_EXECUTABLE}" run --no-project --cache-dir "${CMAKE_CURRENT_SOURCE_DIR}/../../tmp/uv-cache" ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed_spirv.py ${GEN}/image_scopes_shaders_spv.hpp ${SPVS}
+      COMMAND ${IMAGE_SCOPES_PYTHON_CMD} ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed_spirv.py ${GEN}/image_scopes_shaders_spv.hpp ${SPVS}
       DEPENDS ${SPVS} ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed_spirv.py VERBATIM)
     add_custom_target(image_scopes_shaders DEPENDS ${GEN}/image_scopes_shaders_spv.hpp)
 
